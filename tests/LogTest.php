@@ -12,7 +12,7 @@ use PHPUnit\Framework\TestCase;
 class LogTest extends TestCase
 {
     private array $endpoints = [
-        'https://gateway.api.attlaz.com',
+        'https://api.attlaz.com',
     ];
 
     public function setUp(): void

@@ -10,7 +10,7 @@ use PHPUnit\Framework\TestCase;
 class StorageTest extends TestCase
 {
 
-    private array $endpoints = ['https://gateway.api.attlaz.com',
+    private array $endpoints = ['https://api.attlaz.com',
         //'https://24c4-188-211-160-246.ngrok.io/'
     ];
 

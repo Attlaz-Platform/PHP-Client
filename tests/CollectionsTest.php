@@ -9,7 +9,7 @@ use PHPUnit\Framework\TestCase;
 class CollectionsTest extends TestCase
 {
 
-    private array $endpoints = ['https://gateway.api.attlaz.com',
+    private array $endpoints = ['https://api.attlaz.com',
         //            'https://api.attlaz.com/1.6',
         //            'https://api.attlaz.com/1.7',
         //            'https://api.attlaz.com/1.8',

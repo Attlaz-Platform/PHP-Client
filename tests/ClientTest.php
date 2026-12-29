@@ -17,7 +17,7 @@ class ClientTest extends TestCase
     private const PRODUCTION_ENVIRONMENT_ID = '1F6GQAEc8GYLZ5ohnaTudLOL3OG';
 
     private array $endpoints = [
-        'https://gateway.api.attlaz.com',
+        'https://api.attlaz.com',
     ];
 
     public function setUp(): void
