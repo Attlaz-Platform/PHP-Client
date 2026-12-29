@@ -23,17 +23,6 @@ class ServiceEndpoint extends Endpoint
         return $data;
     }
 
-    public function openAI(string $connectionId, string $prompt, string $model = 'gtp-4o'): string
-    {
-
-        $command = new ServiceOperationRequest($connectionId, 'prompt');
-
-        $command->addArgument('prompt', $prompt);
-        $command->addArgument('model', $model);
-
-        return $this->sendServiceOperationRequest($command);
-    }
-
     public function sendServiceOperationRequest(ServiceOperationRequest $command): string|array
     {
         $uri = Path::build('/services/:connectionId/:operation', ['connectionId' => $command->connectionId, 'operation' => $command->operation]);
