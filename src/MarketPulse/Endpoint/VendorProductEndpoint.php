@@ -12,6 +12,25 @@ use Attlaz\MarketPulse\Model\VendorProduct;
 
 class VendorProductEndpoint extends Endpoint
 {
+    /** The property of VendorProduct, and its name in the API. */
+    private const UPDATABLE_FIELDS = [
+        'name' => 'name',
+        'price' => 'price',
+        'originalPrice' => 'original_price',
+        'brand' => 'brand',
+        'shippingCost' => 'shipping_cost',
+        'stockStatus' => 'stock_status',
+        'url' => 'url',
+        'gtin' => 'gtin',
+        'image' => 'image',
+        'sku' => 'sku',
+        'manufacturerPartNumber' => 'manufacturer_part_number',
+        'variantGroup' => 'variant_group',
+        'variantAxes' => 'variant_axes',
+        'currency' => 'currency',
+        'properties' => 'properties',
+    ];
+
     public function getProductByIdentifier(string $vendorId, string $identifier): VendorProduct|null
     {
         $uri = Path::build('/pulse/vendors/:vendorId/products', ['vendorId' => $vendorId])
@@ -51,27 +70,33 @@ class VendorProductEndpoint extends Endpoint
         return $this->parseVendorProduct($response);
     }
 
+    /** Sends every field of the product, so one that is not set clears what is stored. To change a few, use `updateProductFields`. */
     public function updateProduct(VendorProduct $product): bool
     {
-        $data = [
-            ['op' => 'add', 'path' => 'name', 'value' => $product->name],
-            ['op' => 'add', 'path' => 'price', 'value' => $product->price],
-            ['op' => 'add', 'path' => 'original_price', 'value' => $product->originalPrice],
-            ['op' => 'add', 'path' => 'brand', 'value' => $product->brand],
-            ['op' => 'add', 'path' => 'shipping_cost', 'value' => $product->shippingCost],
-            ['op' => 'add', 'path' => 'stock_status', 'value' => $product->stockStatus->value],
-            ['op' => 'add', 'path' => 'url', 'value' => $product->url],
-            ['op' => 'add', 'path' => 'gtin', 'value' => $product->gtin],
-            ['op' => 'add', 'path' => 'image', 'value' => $product->image],
-            ['op' => 'add', 'path' => 'sku', 'value' => $product->sku],
-            ['op' => 'add', 'path' => 'manufacturer_part_number', 'value' => $product->manufacturerPartNumber],
-            ['op' => 'add', 'path' => 'variant_group', 'value' => $product->variantGroup],
-            ['op' => 'add', 'path' => 'variant_axes', 'value' => $product->variantAxes],
-            ['op' => 'add', 'path' => 'currency', 'value' => $product->currency],
-            ['op' => 'add', 'path' => 'properties', 'value' => $product->properties],
-        ];
+        $changes = [];
+        foreach (\array_keys(self::UPDATABLE_FIELDS) as $field) {
+            $changes[$field] = $product->{$field};
+        }
 
-        $response = $this->requestObject(Path::build('/pulse/vendors/:vendorId/products/:id', ['vendorId' => $product->vendorId, 'id' => $product->id]), $data, 'PATCH');
+        return $this->updateProductFields($product->vendorId, $product->id, $changes);
+    }
+
+    /**
+     * Changes only the given fields; the others keep their value.
+     *
+     * @param array<string, mixed> $changes the new value per property of VendorProduct, such as `['price' => 9.95]`; null clears a field
+     */
+    public function updateProductFields(string $vendorId, string $productId, array $changes): bool
+    {
+        $data = [];
+        foreach ($changes as $field => $value) {
+            if (!isset(self::UPDATABLE_FIELDS[$field])) {
+                throw new \InvalidArgumentException('Unable to update vendor product: `' . $field . '` is not a field that can be updated');
+            }
+            $data[] = ['op' => 'add', 'path' => self::UPDATABLE_FIELDS[$field], 'value' => $value instanceof \BackedEnum ? $value->value : $value];
+        }
+
+        $response = $this->requestObject(Path::build('/pulse/vendors/:vendorId/products/:id', ['vendorId' => $vendorId, 'id' => $productId]), $data, 'PATCH', true);
         // TODO: validate response
         return true;
     }

@@ -45,7 +45,7 @@ class CrawlJobPageEndpoint extends Endpoint
         ];
 
 
-        $response = $this->requestObject(Path::build('/pulse/crawl-job-pages/:id', ['id' => $crawlJobPage->id]), $data, 'PATCH');
+        $response = $this->requestObject(Path::build('/pulse/crawl-job-pages/:id', ['id' => $crawlJobPage->id]), $data, 'PATCH', true);
         // TODO: validate response
         return true;
     }

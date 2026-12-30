@@ -45,7 +45,7 @@ class CatalogProductEndpoint extends Endpoint
         ];
 
 
-        $response = $this->requestObject(Path::build('/catalogs/:catalogId/products/:id', ['catalogId' => $product->catalogId, 'id' => $product->id]), $data, 'PATCH');
+        $response = $this->requestObject(Path::build('/catalogs/:catalogId/products/:id', ['catalogId' => $product->catalogId, 'id' => $product->id]), $data, 'PATCH', true);
         // TODO: validate response
         return true;
     }
