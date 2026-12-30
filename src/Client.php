@@ -22,7 +22,7 @@ use Attlaz\Endpoint\StorageEndpoint;
 use Attlaz\Model\AccessToken;
 use Attlaz\Model\Exception\RequestException;
 use GuzzleHttp\Client as HttpClient;
-use GuzzleHttp\Exception\ClientException;
+use GuzzleHttp\Exception\BadResponseException;
 use League\OAuth2\Client\Provider\Exception\IdentityProviderException;
 use League\OAuth2\Client\Provider\GenericProvider;
 use League\OAuth2\Client\Token\AccessTokenInterface as LeagueAccessToken;
@@ -241,10 +241,8 @@ class Client
 
             return $response->getBody()
                 ->getContents();
-        } catch (ClientException $ex) {
-            $exception = new RequestException($ex->getMessage());
-            $exception->httpCode = $ex->getCode();
-            throw $exception;
+        } catch (BadResponseException $ex) {
+            throw RequestException::fromResponse($ex);
         } catch (\Throwable $ex) {
             throw new RequestException($ex->getMessage());
         }
@@ -270,11 +268,8 @@ class Client
 
             $jsonResponse = \json_decode($response->getBody()
                 ->getContents(), true, 512, JSON_THROW_ON_ERROR);
-        } catch (ClientException $ex) {
-
-            $exception = new RequestException($ex->getMessage());
-            $exception->httpCode = $ex->getCode();
-            throw $exception;
+        } catch (BadResponseException $ex) {
+            throw RequestException::fromResponse($ex);
         } catch (\Throwable $ex) {
             throw new RequestException($ex->getMessage());
         } finally {

@@ -161,7 +161,7 @@ class RecordingVendorProductEndpoint extends VendorProductEndpoint
     /** @var array<string, mixed>|null */
     public array|null $response = null;
 
-    public function requestObject(string $uri, array|object|null $body = null, string $method = 'GET'): array|null
+    public function requestObject(string $uri, array|object|null $body = null, string $method = 'GET', bool $throwOnNotFound = false): array|null
     {
         $this->sent[] = ['uri' => $uri, 'body' => $body, 'method' => $method];
 

@@ -26,7 +26,7 @@ class ServiceEndpoint extends Endpoint
     public function sendServiceOperationRequest(ServiceOperationRequest $command): string|array
     {
         $uri = Path::build('/services/:connectionId/:operation', ['connectionId' => $command->connectionId, 'operation' => $command->operation]);
-        $response = $this->requestObject($uri, $command->toJson(), 'POST');
+        $response = $this->requestObject($uri, $command->toJson(), 'POST', throwOnNotFound: true);
 
         // TODO: validate response
         $data = self::requireData($response, $uri);

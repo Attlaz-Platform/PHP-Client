@@ -113,9 +113,10 @@ abstract class Endpoint
     }
 
     /**
+     * @param bool $throwOnNotFound throw a 404 with the API's message instead of returning null
      * @return array<string, mixed>|null the decoded JSON response body, or null on 404
      */
-    public function requestObject(string $uri, array|object|null $body = null, string $method = 'GET'): array|null
+    public function requestObject(string $uri, array|object|null $body = null, string $method = 'GET', bool $throwOnNotFound = false): array|null
     {
         $request = $this->createRequest($method, $uri, $body);
 
@@ -124,7 +125,7 @@ abstract class Endpoint
             $response = $this->client->sendRequest($request);
         } catch (RequestException $requestException) {
 
-            if ($requestException->httpCode === 404) {
+            if (!$throwOnNotFound && $requestException->httpCode === 404) {
                 return null;
             }
             throw $requestException;
