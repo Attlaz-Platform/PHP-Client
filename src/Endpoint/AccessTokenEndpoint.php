@@ -73,7 +73,7 @@ class AccessTokenEndpoint extends Endpoint
     {
         $uri = Path::build('/access-tokens/:accessTokenId', ['accessTokenId' => $accessTokenId]);
 
-        $response = $this->requestObject($uri, ['name' => $name], 'POST');
+        $response = $this->requestObject($uri, ['name' => $name], 'PATCH');
         if ($response === null) {
             throw new \Exception('Unable to update access token: no token with id "' . $accessTokenId . '" found');
         }

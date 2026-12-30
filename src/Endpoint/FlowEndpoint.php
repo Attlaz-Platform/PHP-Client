@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace Attlaz\Endpoint;
 
+use Attlaz\Helper\Rfc3339;
 use Attlaz\Http\Path;
 
 use Attlaz\Model\CollectionResult;
@@ -151,17 +152,18 @@ class FlowEndpoint extends Endpoint
         return $this->requestCollection($uri, $pagination, $parser);
     }
 
-    public function updateFlowRun(string $flowRunId, string $status, int|null $time = null): void
+    /** @param \DateTimeInterface|null $time when the status changed; null means now */
+    public function updateFlowRun(string $flowRunId, string $status, \DateTimeInterface|null $time = null): void
     {
         $body = [
             'status' => $status,
-            'time' => $time,
+            'time' => $time === null ? null : Rfc3339::format($time),
         ];
 
         $uri = Path::build('/flowruns/:flowRunId', ['flowRunId' => $flowRunId]);
 
 
-        $savedFlowRun = $this->requestObject($uri, $body, 'POST');
+        $savedFlowRun = $this->requestObject($uri, $body, 'PATCH');
     }
 
 
